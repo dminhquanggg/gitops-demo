@@ -1,0 +1,45 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: demo
+  namespace: demo
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: demo
+  template:
+    metadata:
+      labels:
+        app: demo
+    spec:
+      containers:
+        - name: demo
+          image: ghcr.io/dminhquanggg/demo-app:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: FAIL
+              value: "false"
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+  strategy:
+    canary:
+      canaryService: demo-canary
+      stableService: demo-stable
+      trafficRouting:
+        nginx:
+          stableIngress: demo
+      analysis:
+        templates:
+          - templateName: error-rate
+        startingStep: 1
+      steps:
+        - setWeight: 10
+        - pause:
+            duration: 3m
+        - setWeight: 50
+        - pause:
+            duration: 3m
