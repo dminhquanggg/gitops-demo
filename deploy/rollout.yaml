@@ -20,7 +20,7 @@ spec:
             - containerPort: 8080
           env:
             - name: FAIL
-              value: "true"
+              value: "false"
           readinessProbe:
             httpGet:
               path: /healthz
