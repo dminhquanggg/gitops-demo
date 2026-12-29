@@ -1,7 +1,7 @@
 import os
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-VERSION = "v1"
+VERSION = "v2"
 FAIL = os.environ.get("FAIL", "false") == "true"
 
 class H(BaseHTTPRequestHandler):
