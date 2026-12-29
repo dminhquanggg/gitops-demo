@@ -39,7 +39,7 @@ spec:
       steps:
         - setWeight: 10
         - pause:
-            duration: 3m
+            duration: 2m
         - setWeight: 50
         - pause:
-            duration: 3m
+            duration: 2m
