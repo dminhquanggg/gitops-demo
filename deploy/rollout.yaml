@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: demo
-          image: ghcr.io/dminhquanggg/demo-app:dc4514646d061d945e143270eba14a6849c90db0
+          image: ghcr.io/dminhquanggg/demo-app:20f4a40d41fafec25933c38b583f6ec2b67fba5d
           ports:
             - containerPort: 8080
           env:
