@@ -1,7 +1,7 @@
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "v4"
+VERSION = "v5"
 FAIL = os.environ.get("FAIL", "false") == "true"
 
 PAGE = """<!doctype html>
@@ -14,7 +14,9 @@ main{width:min(720px,92vw);text-align:center}
 #card{border-radius:24px;padding:40px;background:#334155;transition:background .3s}
 #now{font-size:120px;font-weight:700;line-height:1}
 #dots{display:grid;grid-template-columns:repeat(20,1fr);gap:6px;margin:28px 0}
-#dots i{aspect-ratio:1;border-radius:6px;background:#1e293b}
+#dots i{aspect-ratio:1;border-radius:6px;background:#1e293b;opacity:.55}
+#dots i.new{opacity:1;outline:3px solid #fff;transform:scale(1.25)}
+#count{font-size:28px;color:#f8fafc}
 #stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:24px}
 #stats span{padding:10px 18px;border-radius:999px}
 p{color:#94a3b8}
@@ -23,10 +25,12 @@ p{color:#94a3b8}
 <div id="card"><div>Request mới nhất do phiên bản</div><div id="now">...</div></div>
 <div id="dots"></div>
 <div id="stats"></div>
-<p>60 request gần nhất, mỗi giây một request</p>
+<p id="count">Đang gửi request...</p>
+<p>Ô viền trắng là request mới nhất. Mỗi giây một request.</p>
 </main><script>
 const COLORS=["#16a34a","#7c3aed","#2563eb","#ea580c","#0891b2","#db2777"];
 const color=v=>v==="lỗi"?"#dc2626":COLORS[(parseInt(v.slice(1))||0)%COLORS.length];
+let total=0;
 const seen=[],dots=document.getElementById("dots");
 for(let i=0;i<60;i++)dots.appendChild(document.createElement("i"));
 async function tick(){
@@ -39,7 +43,10 @@ async function tick(){
   seen.push(v); if(seen.length>60)seen.shift();
   document.getElementById("now").textContent=v;
   document.getElementById("card").style.background=color(v);
-  [...dots.children].forEach((d,i)=>d.style.background=seen[i]?color(seen[i]):"");
+  const cur=total%60; total++;
+  [...dots.children].forEach((d,i)=>d.classList.toggle("new",i===cur));
+  dots.children[cur].style.background=color(v);
+  document.getElementById("count").textContent="Đã gửi "+total+" request";
   const n={}; seen.forEach(x=>n[x]=(n[x]||0)+1);
   const s=document.getElementById("stats"); s.textContent="";
   Object.keys(n).sort().forEach(k=>{
