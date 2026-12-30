@@ -1,7 +1,7 @@
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-VERSION = "v5"
+VERSION = "v1"
 FAIL = os.environ.get("FAIL", "false") == "true"
 
 PAGE = """<!doctype html>
